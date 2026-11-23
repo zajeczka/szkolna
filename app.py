@@ -175,11 +175,30 @@ def edytuj_zgloszenie(id_zgloszenia):
         return jsonify({"ok": True})
 
     dane = request.get_json(silent=True) or {}
-    if dane.get("status") not in DOZWOLONE_STATUSY:
-        return jsonify({"error": "Nieprawidłowy status."}), 400
+    teraz = datetime.now().astimezone().isoformat()
 
-    zgloszenie["status"] = dane["status"]
-    zgloszenie["statusChangedAt"] = datetime.now().astimezone().isoformat()
+    if "status" in dane:
+        if dane["status"] not in DOZWOLONE_STATUSY:
+            return jsonify({"error": "Nieprawidłowy status."}), 400
+
+        zgloszenie["status"] = dane["status"]
+        zgloszenie["statusChangedAt"] = teraz
+
+    if "comment" in dane:
+        tresc_komentarza = str(dane["comment"]).strip()[:1000]
+        if not tresc_komentarza:
+            return jsonify({"error": "Wpisz treść komentarza."}), 400
+
+        zgloszenie.setdefault("comments", []).append(
+            {
+                "text": tresc_komentarza,
+                "createdAt": teraz,
+            }
+        )
+
+    if "status" not in dane and "comment" not in dane:
+        return jsonify({"error": "Brak zmian do zapisania."}), 400
+
     zapisz_zgloszenia(zgloszenia)
     return jsonify(zgloszenie)
 

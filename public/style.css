@@ -1,12 +1,12 @@
 :root {
-    --kolor-tekstu:#20232c;
-    --tekst-przygaszony:#858893;
-    --kolor-linii:#ececf0;
-    --fioletowy:#6558dc;
-    --tlo:#f6f6f8;
-    --powierzchnia-kart:#f0f0f3;
-    --zielony:#25835b;
-    --bursztynowy:#b87516
+    --kolor-tekstu:#e8e9ef;
+    --tekst-przygaszony:#a3a7b4;
+    --kolor-linii:#333743;
+    --fioletowy:#8982e8;
+    --tlo:#111318;
+    --powierzchnia-kart:#1b1e26;
+    --zielony:#74b991;
+    --bursztynowy:#d6aa68
 }
 * {
     box-sizing:border-box
@@ -300,14 +300,19 @@ main {
     background:var(--powierzchnia-kart);
     border:1px solid #eeeef1;
     border-radius:12px;
-    padding:26px
+    padding:32px
 }
 .naglowek-sekcji,.naglowek-listy-zgloszen {
     display:flex;
     align-items:center;
     justify-content:space-between
 }
-.naglowek-sekcji h2,.naglowek-listy-zgloszen h2,.karta-okna h2 {
+.naglowek-sekcji h2,.naglowek-listy-zgloszen h2 {
+    font:700 20px Manrope;
+    margin:6px 0 0;
+    letter-spacing:-.4px
+}
+.karta-okna h2 {
     font:700 18px Manrope;
     margin:6px 0 0;
     letter-spacing:-.4px
@@ -468,8 +473,63 @@ input::placeholder,textarea::placeholder {
     font-size:10px;
     padding-left:9px
 }
+
+/* Większe pola i tekst w formularzu oraz centrum zgłoszeń. */
+.karta-formularza label,
+.sekcja-listy-zgloszen label {
+    font-size:12px
+}
+
+.karta-formularza input,
+.karta-formularza textarea,
+.karta-formularza select,
+.sekcja-listy-zgloszen input,
+.sekcja-listy-zgloszen select {
+    font-size:13px
+}
+
+.karta-formularza input {
+    height:44px
+}
+
+.karta-formularza textarea {
+    min-height:115px
+}
+
+.karta-formularza .pole-wyboru,
+.sekcja-listy-zgloszen .pole-wyboru {
+    height:44px
+}
+
+.sekcja-listy-zgloszen .wybor-filtra {
+    width:165px
+}
+
+.sekcja-listy-zgloszen .pole-szukania {
+    height:42px
+}
+
+.sekcja-listy-zgloszen .pole-szukania input {
+    height:38px
+}
+
+.sekcja-listy-zgloszen .wybor-filtra select {
+    font-size:12px
+}
+
+.sekcja-listy-zgloszen .przycisk-odswiezania {
+    width:36px;
+    height:36px;
+    font-size:18px
+}
+
+.karta-formularza .przycisk-wysylania {
+    height:44px;
+    font-size:12px
+}
+
 .lista-zgloszen {
-    max-height:335px;
+    max-height:380px;
     overflow:auto
 }
 .zgloszenie {
@@ -483,12 +543,12 @@ input::placeholder,textarea::placeholder {
     gap:8px
 }
 .tytul-zgloszenia {
-    font-size:12px;
+    font-size:14px;
     font-weight:700;
     line-height:1.4
 }
 .opis-zgloszenia {
-    font-size:10px;
+    font-size:12px;
     color:#81838e;
     line-height:1.5;
     margin:5px 0 8px;
@@ -499,7 +559,7 @@ input::placeholder,textarea::placeholder {
     gap:12px;
     align-items:center;
     color:#9697a1;
-    font-size:9px
+    font-size:10px
 }
 .szczegoly-zgloszenia .priorytet {
     font-weight:600
@@ -557,6 +617,87 @@ input::placeholder,textarea::placeholder {
 .sterowanie-zgloszeniem .przycisk-rozwiazania:hover {
     background:#dff2e6
 }
+
+.panel-admina {
+    display:grid;
+    gap:10px;
+    margin-top:10px
+}
+
+.formularz-odpowiedzi {
+    padding:12px;
+    border:1px solid #e5e5ea;
+    border-radius:8px;
+    background:#f8f8fa
+}
+
+.formularz-odpowiedzi label {
+    margin:0 0 7px;
+    font-size:10px
+}
+
+.formularz-odpowiedzi textarea {
+    min-height:66px;
+    background:white
+}
+
+.szybkie-odpowiedzi {
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin-top:8px
+}
+
+.szybkie-odpowiedzi button {
+    padding:5px 8px;
+    border:1px solid #dedcf5;
+    border-radius:6px;
+    background:#f0efff;
+    color:#5b51bd;
+    font:500 10px 'DM Sans',sans-serif;
+    cursor:pointer
+}
+
+.szybkie-odpowiedzi button:hover {
+    background:#e6e4ff
+}
+
+.przycisk-dodaj-komentarz {
+    margin-top:9px;
+    padding:7px 10px;
+    border:0;
+    border-radius:6px;
+    background:#6558dc;
+    color:white;
+    font:600 10px 'DM Sans',sans-serif;
+    cursor:pointer
+}
+
+.lista-komentarzy {
+    display:grid;
+    gap:7px;
+    margin-top:10px
+}
+
+.wpis-komentarza {
+    padding:9px 10px;
+    border-left:3px solid #6558dc;
+    border-radius:4px;
+    background:#f6f5ff
+}
+
+.wpis-komentarza p {
+    margin:0 0 5px;
+    color:#555765;
+    font-size:10px;
+    line-height:1.5
+}
+
+.wpis-komentarza time {
+    color:#92939e;
+    font-size:9px
+}
+
 .pusty-wynik {
     min-height:150px;
     display:flex;
@@ -740,6 +881,9 @@ dialog::backdrop {
     .wybor-filtra {
         width:123px
     }
+    .sekcja-listy-zgloszen .wybor-filtra {
+        width:130px
+    }
     .wybor-filtra select {
         font-size:9px
     }
@@ -776,4 +920,372 @@ dialog::backdrop {
     color: #b43e37;
     font-size: 9px;
     font-weight: 700;
+}
+
+/* Spokojny, ciemny motyw strony. */
+body {
+    color: var(--kolor-tekstu);
+    background: var(--tlo);
+}
+
+.pasek-gorny {
+    background: #191c23;
+    border-color: #2a2e38;
+}
+
+.marka,
+.przycisk-admina {
+    color: #e4e5eb;
+}
+
+.marka-jasna,
+.status-systemu,
+.informacja-o-wymaganych-polach,
+.informacja-o-prywatnosci,
+.stopka-statystyk,
+.stopka-listy,
+footer {
+    color: #a3a7b4;
+}
+
+.sekcja-powitalna {
+    background: #242433;
+}
+
+.sekcja-powitalna h1 span,
+.nadtytul,
+.nadtytul-sekcji {
+    color: #aaa5ff;
+}
+
+.sekcja-powitalna p,
+.notatka-powitalna {
+    color: #c0c2cf;
+}
+
+.ikona-notatki,
+.przycisk-admina span {
+    color: #aaa5ff;
+}
+
+.podsumowanie-statystyk,
+.karta-formularza,
+.sekcja-listy-zgloszen,
+.karta-ilustracji {
+    background: #1b1e26;
+    border-color: #2c303a;
+}
+
+.fioletowy {
+    color: #aaa5ff;
+    background: #302e4a;
+}
+
+.bursztynowy {
+    color: #e5bd7c;
+    background: #3b3226;
+}
+
+.zielony {
+    color: #86cba1;
+    background: #24382d;
+}
+
+.statystyka div span,
+.szczegoly-zgloszenia,
+.wpis-komentarza time {
+    color: #a3a7b4;
+}
+
+/* Powiększone panele zgłoszeń. */
+.karta-formularza,
+.sekcja-listy-zgloszen {
+    padding: 36px;
+    border-color: #2c303a;
+}
+
+.naglowek-sekcji h2,
+.naglowek-listy-zgloszen h2 {
+    color: #f0f1f5;
+    font-size: 22px;
+}
+
+.karta-formularza label,
+.sekcja-listy-zgloszen label {
+    color: #e1e2e9;
+    font-size: 13px;
+}
+
+.karta-formularza input,
+.karta-formularza textarea,
+.karta-formularza select,
+.sekcja-listy-zgloszen input,
+.sekcja-listy-zgloszen select {
+    color: #e5e6ed;
+    font-size: 14px;
+}
+
+.karta-formularza input,
+.karta-formularza textarea,
+.sekcja-listy-zgloszen .pole-szukania,
+.sekcja-listy-zgloszen .wybor-filtra,
+.formularz-odpowiedzi textarea {
+    border-color: #3a3f4b;
+    background: #242832;
+}
+
+.karta-formularza input {
+    height: 46px;
+}
+
+.karta-formularza textarea {
+    min-height: 126px;
+}
+
+.karta-formularza .pole-wyboru,
+.sekcja-listy-zgloszen .pole-wyboru {
+    height: 46px;
+    border-color: #3a3f4b;
+    background: #242832;
+}
+
+.karta-formularza .pole-wyboru select,
+.sekcja-listy-zgloszen .pole-wyboru select {
+    color: #e5e6ed;
+    color-scheme: dark;
+    background: #242832;
+}
+
+select {
+    color-scheme: dark;
+}
+
+.karta-formularza select option,
+.sekcja-listy-zgloszen select option {
+    color: #e5e6ed;
+    background: #242832;
+}
+
+.karta-formularza select option:checked,
+.sekcja-listy-zgloszen select option:checked {
+    color: #ffffff;
+    background: #514c82;
+}
+
+.karta-formularza .pole-wyboru > span,
+.sekcja-listy-zgloszen .pole-wyboru > span {
+    color: #a8abb7;
+}
+
+.karta-formularza input::placeholder,
+.karta-formularza textarea::placeholder,
+.sekcja-listy-zgloszen input::placeholder,
+.formularz-odpowiedzi textarea::placeholder {
+    color: #8b909d;
+}
+
+.sekcja-listy-zgloszen .pole-szukania input {
+    border: 0;
+    background: transparent;
+    color: #e5e6ed;
+    color-scheme: dark;
+}
+
+.sekcja-listy-zgloszen .pole-szukania input:focus {
+    outline: none;
+}
+
+.karta-formularza input:focus,
+.karta-formularza textarea:focus,
+.karta-formularza select:focus,
+.sekcja-listy-zgloszen input:focus,
+.sekcja-listy-zgloszen select:focus {
+    border-color: #8982e8;
+    box-shadow: 0 0 0 2px #8982e833;
+}
+
+.karta-formularza .przycisk-wysylania {
+    height: 46px;
+    background: #716bc3;
+    font-size: 13px;
+}
+
+.karta-formularza .przycisk-wysylania:hover,
+.przycisk-dodaj-komentarz:hover {
+    background: #817bdd;
+}
+
+.etykieta-licznika {
+    background: #34314f;
+    color: #c0bcff;
+}
+
+.sekcja-listy-zgloszen .przycisk-odswiezania {
+    width: 36px;
+    height: 36px;
+    border-color: #3a3f4b;
+    background: #242832;
+    color: #c5c7d0;
+    font-size: 18px;
+}
+
+.lista-zgloszen {
+    max-height: 420px;
+}
+
+.zgloszenie {
+    margin: 12px 0;
+    padding: 16px;
+    border: 1px solid #3a404c;
+    border-radius: 10px;
+    background: #20242d;
+    box-shadow: 0 4px 14px #08090d33;
+}
+
+.tytul-zgloszenia {
+    color: #ececf2;
+    font-size: 15px;
+}
+
+.opis-zgloszenia {
+    color: #b1b4c0;
+    font-size: 13px;
+}
+
+.szczegoly-zgloszenia {
+    color: #9fa3b0;
+    font-size: 11px;
+}
+
+.priorytet-Wysoki {
+    color: #e58d87;
+}
+
+.priorytet-Średni {
+    color: #e2bd7e;
+}
+
+.priorytet-Niski {
+    color: #83c49d;
+}
+
+.stan {
+    background: #3a3327;
+    color: #e2bd7e;
+}
+
+.stan-wtrakcie {
+    background: #2d3045;
+    color: #b3b8f0;
+}
+
+.stan-rozwiazane {
+    background: #26382e;
+    color: #8bcba3;
+}
+
+.stan-krytyczne {
+    background: #482d31;
+    color: #f0a3a0;
+}
+
+.zgloszenie-zalegle {
+    border-color: #805057;
+    background: #2a2027;
+}
+
+.ostrzezenie-sla {
+    color: #f0a3a0;
+}
+
+.sterowanie-zgloszeniem select,
+.sterowanie-zgloszeniem button {
+    border-color: #3a3f4b;
+    background: #242832;
+    color: #d6d8e0;
+}
+
+.sterowanie-zgloszeniem .przycisk-rozwiazania {
+    border-color: #365340;
+    background: #26382e;
+    color: #a3d5b5;
+}
+
+.formularz-odpowiedzi {
+    border-color: #343945;
+    background: #20232b;
+}
+
+.formularz-odpowiedzi textarea {
+    color: #e5e6ed;
+}
+
+.szybkie-odpowiedzi button {
+    border-color: #45415f;
+    background: #302e43;
+    color: #c2beff;
+}
+
+.szybkie-odpowiedzi button:hover {
+    background: #3a3754;
+}
+
+.przycisk-dodaj-komentarz {
+    background: #716bc3;
+    color: white;
+}
+
+.wpis-komentarza {
+    border-left-color: #8982e8;
+    background: #242633;
+}
+
+.wpis-komentarza p {
+    color: #d2d4df;
+}
+
+.pusty-wynik {
+    color: #a3a7b4;
+}
+
+footer {
+    border-top-color: #2a2e38;
+}
+
+dialog {
+    background: #1b1e26;
+    color: #e8e9ef;
+}
+
+.karta-okna > p:not(.komunikat-formularza) {
+    color: #b1b4c0;
+}
+
+.karta-okna input {
+    border-color: #3a3f4b;
+    background: #242832;
+    color: #e5e6ed;
+}
+
+@media (max-width: 750px) {
+    .karta-formularza,
+    .sekcja-listy-zgloszen {
+        padding: 30px 26px;
+    }
+}
+
+@media (max-width: 460px) {
+    .karta-formularza,
+    .sekcja-listy-zgloszen {
+        padding: 24px 18px;
+    }
+
+    .naglowek-sekcji h2,
+    .naglowek-listy-zgloszen h2 {
+        font-size: 21px;
+    }
+
+    .sekcja-listy-zgloszen .wybor-filtra {
+        width: 130px;
+    }
 }

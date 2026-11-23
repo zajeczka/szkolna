@@ -44,4 +44,5 @@ py app.py
 - Pokazuje listę zgłoszeń i pozwala je wyszukiwać.
 - Licznik „Aktywne zgłoszenia” zmniejsza się po rozwiązaniu sprawy, a licznik „Rozwiązane” rośnie.
 - Pozwala administratorowi zmienić status, oznaczyć zgłoszenie jako rozwiązane przyciskiem albo je usunąć.
+- W panelu administratora są gotowe odpowiedzi. Kliknięcie wstawia tekst do pola komentarza; komentarz można zapisać przy zgłoszeniu.
 - Pozwala ustawić status „Krytyczne”. Jeśli zgłoszenie krytyczne czeka ponad 24 godziny bez zmiany statusu, zostaje oznaczone na czerwono i przeniesione na początek listy.

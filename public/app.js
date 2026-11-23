@@ -6,6 +6,16 @@ let zgloszenia = [];
 let tokenAdmina = sessionStorage.getItem("helpdeskAdmin") || "";
 
 const STANY = ["Oczekujące", "W trakcie", "Rozwiązane", "Krytyczne"];
+const SZYBKIE_ODPOWIEDZI = {
+  przyjeto:
+    "Dziękujemy za zgłoszenie. Zajmiemy się nim w najbliższym czasie.",
+  realizacja:
+    "Zgłoszenie jest w trakcie realizacji. Prosimy o cierpliwość.",
+  serwis:
+    "Czekamy na serwis zewnętrzny. Poinformujemy o postępach.",
+  rozwiazano:
+    "Problem został rozwiązany. Prosimy o sprawdzenie sprzętu.",
+};
 
 
 // Zabezpiecza tekst przed wstawieniem go jako kod HTML.
@@ -116,25 +126,65 @@ function utworzHtmlZgloszenia(zgloszenie) {
     ? '<span class="ostrzezenie-sla">SLA przekroczone · ponad 24 godz.</span>'
     : "";
 
-  const przyciskiAdmina = tokenAdmina
+  const listaKomentarzy = (zgloszenie.comments || [])
+    .map(
+      (komentarz) => `
+        <article class="wpis-komentarza">
+          <p>${zabezpieczHtml(komentarz.text)}</p>
+          <time datetime="${zabezpieczHtml(komentarz.createdAt)}">
+            ${new Date(komentarz.createdAt).toLocaleString("pl-PL")}
+          </time>
+        </article>`,
+    )
+    .join("");
+
+  const narzedziaAdmina = tokenAdmina
     ? `
-      <div class="sterowanie-zgloszeniem">
-        <select aria-label="Status zgłoszenia" data-stan="${zgloszenie.id}">
-          ${STANY.map(
-            (stan) => `
-              <option ${stan === zgloszenie.status ? "selected" : ""}>
-                ${stan}
-              </option>`,
-          ).join("")}
-        </select>
-        ${
-          zgloszenie.status !== "Rozwiązane"
-            ? `<button class="przycisk-rozwiazania" data-rozwiaz="${zgloszenie.id}">
-                Oznacz jako rozwiązane
-              </button>`
-            : ""
-        }
-        <button data-usun="${zgloszenie.id}">Usuń</button>
+      <div class="panel-admina">
+        <div class="sterowanie-zgloszeniem">
+          <select aria-label="Status zgłoszenia" data-stan="${zgloszenie.id}">
+            ${STANY.map(
+              (stan) => `
+                <option ${stan === zgloszenie.status ? "selected" : ""}>
+                  ${stan}
+                </option>`,
+            ).join("")}
+          </select>
+          ${
+            zgloszenie.status !== "Rozwiązane"
+              ? `<button class="przycisk-rozwiazania" data-rozwiaz="${zgloszenie.id}">
+                  Oznacz jako rozwiązane
+                </button>`
+              : ""
+          }
+          <button data-usun="${zgloszenie.id}">Usuń</button>
+        </div>
+
+        <div class="formularz-odpowiedzi">
+          <label for="wiadomosc-${zgloszenie.id}">Komentarz administratora</label>
+          <textarea
+            id="wiadomosc-${zgloszenie.id}"
+            data-wiadomosc="${zgloszenie.id}"
+            rows="2"
+            maxlength="1000"
+            placeholder="Wpisz wiadomość dla zgłaszającego..."
+          ></textarea>
+
+          <div class="szybkie-odpowiedzi" aria-label="Szybkie odpowiedzi">
+            <button type="button" data-szablon="przyjeto">Przyjęto</button>
+            <button type="button" data-szablon="realizacja">W trakcie</button>
+            <button type="button" data-szablon="serwis">Czekamy na serwis</button>
+            <button type="button" data-szablon="rozwiazano">Rozwiązano</button>
+          </div>
+
+          <button
+            class="przycisk-dodaj-komentarz"
+            type="button"
+            data-zapisz-komentarz="${zgloszenie.id}"
+          >
+            Dodaj komentarz
+          </button>
+        </div>
       </div>`
     : "";
 
@@ -157,7 +207,8 @@ function utworzHtmlZgloszenia(zgloszenie) {
         </span>
         <span>${dataUtworzenia}</span>
       </div>
-      ${przyciskiAdmina}
+      ${listaKomentarzy ? `<div class="lista-komentarzy">${listaKomentarzy}</div>` : ""}
+      ${narzedziaAdmina}
     </article>`;
 }
 
@@ -296,8 +347,19 @@ pobierzElement("listaZgloszen").addEventListener("change", async (zdarzenie) => 
 
 // Usuwanie zgłoszenia.
 pobierzElement("listaZgloszen").addEventListener("click", async (zdarzenie) => {
+  const przyciskSzablonu = zdarzenie.target.closest("[data-szablon]");
+  if (przyciskSzablonu) {
+    const formularz = przyciskSzablonu.closest(".zgloszenie");
+    const poleWiadomosci = formularz.querySelector("[data-wiadomosc]");
+    poleWiadomosci.value =
+      SZYBKIE_ODPOWIEDZI[przyciskSzablonu.dataset.szablon];
+    poleWiadomosci.focus();
+    return;
+  }
+
   const idDoRozwiazania = zdarzenie.target.dataset.rozwiaz;
   const idDoUsuniecia = zdarzenie.target.dataset.usun;
+  const idDoKomentarza = zdarzenie.target.dataset.zapiszKomentarz;
 
   try {
     if (idDoRozwiazania) {
@@ -308,6 +370,20 @@ pobierzElement("listaZgloszen").addEventListener("click", async (zdarzenie) => {
     } else if (idDoUsuniecia) {
       await wyslijZapytanie(`/api/tickets/${idDoUsuniecia}`, {
         method: "DELETE",
+      });
+    } else if (idDoKomentarza) {
+      const formularz = zdarzenie.target.closest(".zgloszenie");
+      const poleWiadomosci = formularz.querySelector("[data-wiadomosc]");
+      const tresc = poleWiadomosci.value.trim();
+
+      if (!tresc) {
+        alert("Najpierw wpisz lub wybierz treść komentarza.");
+        return;
+      }
+
+      await wyslijZapytanie(`/api/tickets/${idDoKomentarza}`, {
+        method: "PATCH",
+        body: JSON.stringify({ comment: tresc }),
       });
     } else {
       return;
