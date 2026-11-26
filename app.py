@@ -7,15 +7,23 @@ from datetime import datetime
 from pathlib import Path
 
 from flask import Flask, jsonify, request, send_from_directory
+from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.exceptions import HTTPException
 
 
 # Ustawienia aplikacji.
 aplikacja = Flask(__name__)
 PLIK_ZGLOSZEN = Path(__file__).parent / "data" / "tickets.json"
+PLIK_UZYTKOWNIKOW = Path(__file__).parent / "data" / "users.json"
 HASLO_ADMINA = os.environ.get("ADMIN_PASSWORD", "admin123")
-SESJE_ADMINA = set()
-DOZWOLONE_STATUSY = ["Oczekujące", "W trakcie", "Rozwiązane", "Krytyczne"]
+SESJE = {}
+DOZWOLONE_STATUSY = [
+    "Oczekujące",
+    "W trakcie",
+    "Rozwiązane",
+    "Krytyczne",
+    "Zamknięte",
+]
 LIMIT_GODZIN_SLA = 24
 
 
@@ -38,10 +46,36 @@ def zapisz_zgloszenia(zgloszenia):
     )
 
 
+def wczytaj_uzytkownikow():
+    PLIK_ZGLOSZEN.parent.mkdir(exist_ok=True)
+    if not PLIK_UZYTKOWNIKOW.exists():
+        PLIK_UZYTKOWNIKOW.write_text("[]", encoding="utf-8")
+    return json.loads(PLIK_UZYTKOWNIKOW.read_text(encoding="utf-8-sig"))
+
+
+def zapisz_uzytkownikow(uzytkownicy):
+    PLIK_UZYTKOWNIKOW.write_text(
+        json.dumps(uzytkownicy, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+
+
+def przygotuj_zgloszenie_publiczne(zgloszenie):
+    """Usuń prywatne dane przed wysłaniem zgłoszenia do przeglądarki."""
+    return {
+        klucz: wartosc
+        for klucz, wartosc in zgloszenie.items()
+        if klucz not in ["authorTokenHash", "userId"]
+    }
+
+
+def pobierz_sesje():
+    token = request.headers.get("Authorization", "").removeprefix("Bearer ")
+    return SESJE.get(token)
+
+
 def czy_admin_zalogowany():
-    """Sprawdź, czy żądanie zawiera token administratora."""
-    token = request.headers.get("Authorization", "").replace("Bearer ", "")
-    return token in SESJE_ADMINA
+    sesja = pobierz_sesje()
+    return bool(sesja and sesja.get("role") == "admin")
 
 
 @aplikacja.get("/")
@@ -75,7 +109,16 @@ def obsluz_blad(blad):
 
 @aplikacja.get("/api/tickets")
 def pokaz_liste_zgloszen():
+    sesja = pobierz_sesje()
+    if not sesja:
+        return jsonify({"error": "Zaloguj się, aby zobaczyć zgłoszenia."}), 401
+
     zgloszenia = wczytaj_zgloszenia()
+    if sesja["role"] != "admin":
+        zgloszenia = [
+            zgloszenie for zgloszenie in zgloszenia
+            if zgloszenie.get("userId") == sesja["userId"]
+        ]
     teraz = datetime.now().astimezone()
 
     # Sprawdź, czy zgłoszenie krytyczne czeka bez zmiany statusu ponad dobę.
@@ -106,11 +149,17 @@ def pokaz_liste_zgloszen():
         ),
         reverse=True,
     )
-    return jsonify(zgloszenia)
+    return jsonify(
+        [przygotuj_zgloszenie_publiczne(zgloszenie) for zgloszenie in zgloszenia]
+    )
 
 
 @aplikacja.post("/api/tickets")
 def dodaj_zgloszenie():
+    sesja = pobierz_sesje()
+    if not sesja or sesja.get("role") != "user":
+        return jsonify({"error": "Zaloguj się na konto użytkownika, aby dodać zgłoszenie."}), 401
+
     dane = request.get_json(silent=True) or {}
     tytul = str(dane.get("title", "")).strip()[:100]
     opis = str(dane.get("description", "")).strip()[:1000]
@@ -135,12 +184,14 @@ def dodaj_zgloszenie():
         "status": "Oczekujące",
         "createdAt": teraz,
         "statusChangedAt": teraz,
+        "userId": sesja["userId"],
+        "authorName": sesja["name"],
     }
 
     zgloszenia = wczytaj_zgloszenia()
     zgloszenia.append(zgloszenie)
     zapisz_zgloszenia(zgloszenia)
-    return jsonify(zgloszenie), 201
+    return jsonify(przygotuj_zgloszenie_publiczne(zgloszenie)), 201
 
 
 @aplikacja.post("/api/admin/login")
@@ -151,8 +202,100 @@ def zaloguj_admina():
         return jsonify({"error": "Nieprawidłowe hasło."}), 401
 
     token = secrets.token_hex(24)
-    SESJE_ADMINA.add(token)
-    return jsonify({"token": token})
+    SESJE[token] = {"role": "admin", "name": "Administrator"}
+    return jsonify({"token": token, "role": "admin", "name": "Administrator"})
+
+
+@aplikacja.post("/api/users/register")
+def zarejestruj_uzytkownika():
+    dane = request.get_json(silent=True) or {}
+    nazwa = str(dane.get("name", "")).strip()[:40]
+    haslo = str(dane.get("password", ""))
+    if len(nazwa) < 2 or len(haslo) < 6:
+        return jsonify({"error": "Podaj nazwę (min. 2 znaki) i hasło (min. 6 znaków)."}), 400
+
+    uzytkownicy = wczytaj_uzytkownikow()
+    if any(u["name"].casefold() == nazwa.casefold() for u in uzytkownicy):
+        return jsonify({"error": "Konto o takiej nazwie już istnieje."}), 409
+
+    uzytkownik = {
+        "id": secrets.token_hex(12),
+        "name": nazwa,
+        "passwordHash": generate_password_hash(haslo),
+    }
+    uzytkownicy.append(uzytkownik)
+    zapisz_uzytkownikow(uzytkownicy)
+    token = secrets.token_hex(32)
+    SESJE[token] = {"role": "user", "userId": uzytkownik["id"], "name": nazwa}
+    return jsonify({"token": token, "role": "user", "name": nazwa}), 201
+
+
+@aplikacja.post("/api/users/login")
+def zaloguj_uzytkownika():
+    dane = request.get_json(silent=True) or {}
+    nazwa = str(dane.get("name", "")).strip()
+    haslo = str(dane.get("password", ""))
+    uzytkownik = next(
+        (u for u in wczytaj_uzytkownikow() if u["name"].casefold() == nazwa.casefold()),
+        None,
+    )
+    if not uzytkownik or not check_password_hash(uzytkownik["passwordHash"], haslo):
+        return jsonify({"error": "Nieprawidłowa nazwa użytkownika lub hasło."}), 401
+    token = secrets.token_hex(32)
+    SESJE[token] = {"role": "user", "userId": uzytkownik["id"], "name": uzytkownik["name"]}
+    return jsonify({"token": token, "role": "user", "name": uzytkownik["name"]})
+
+
+@aplikacja.get("/api/me")
+def pokaz_zalogowanego():
+    sesja = pobierz_sesje()
+    if not sesja:
+        return jsonify({"error": "Brak aktywnego logowania."}), 401
+    return jsonify({"role": sesja["role"], "name": sesja["name"]})
+
+
+@aplikacja.post("/api/logout")
+def wyloguj():
+    token = request.headers.get("Authorization", "").removeprefix("Bearer ")
+    SESJE.pop(token, None)
+    return jsonify({"ok": True})
+
+
+@aplikacja.post("/api/tickets/<id_zgloszenia>/rating")
+def zapisz_ocene_zgloszenia(id_zgloszenia):
+    sesja = pobierz_sesje()
+    if not sesja or sesja.get("role") != "user":
+        return jsonify({"error": "Zaloguj się na swoje konto, aby ocenić zgłoszenie."}), 401
+    dane = request.get_json(silent=True) or {}
+    ocena = dane.get("rating")
+
+    if ocena not in ["pomoglo", "nie-pomoglo"]:
+        return jsonify({"error": "Nieprawidłowa ocena."}), 400
+
+    zgloszenia = wczytaj_zgloszenia()
+    zgloszenie = next(
+        (element for element in zgloszenia if element["id"] == id_zgloszenia),
+        None,
+    )
+
+    if zgloszenie is None:
+        return jsonify({"error": "Nie znaleziono zgłoszenia."}), 404
+
+    if zgloszenie.get("status") not in ["Zamknięte", "Rozwiązane"]:
+        return jsonify({"error": "Oceniać można tylko zamknięte zgłoszenia."}), 400
+
+    if zgloszenie.get("userId") != sesja["userId"]:
+        return jsonify({"error": "To zgłoszenie nie należy do Twojego konta."}), 403
+
+    if zgloszenie.get("feedback"):
+        return jsonify({"error": "Ocena została już zapisana."}), 409
+
+    zgloszenie["feedback"] = {
+        "rating": ocena,
+        "createdAt": datetime.now().astimezone().isoformat(),
+    }
+    zapisz_zgloszenia(zgloszenia)
+    return jsonify(przygotuj_zgloszenie_publiczne(zgloszenie))
 
 
 @aplikacja.route("/api/tickets/<id_zgloszenia>", methods=["PATCH", "DELETE"])
@@ -200,7 +343,7 @@ def edytuj_zgloszenie(id_zgloszenia):
         return jsonify({"error": "Brak zmian do zapisania."}), 400
 
     zapisz_zgloszenia(zgloszenia)
-    return jsonify(zgloszenie)
+    return jsonify(przygotuj_zgloszenie_publiczne(zgloszenie))
 
 
 if __name__ == "__main__":

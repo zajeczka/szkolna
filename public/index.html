@@ -39,6 +39,7 @@
         >
           Wyloguj
         </button>
+        <span class="status-konta ukryty" id="statusKonta"></span>
       </nav>
     </header>
 
@@ -95,8 +96,28 @@
         </div>
       </section>
 
+      <section class="karta-logowania" id="panelLogowania" aria-labelledby="naglowekLogowania">
+        <span class="nadtytul-sekcji">TWOJE KONTO</span>
+        <h2 id="naglowekLogowania">Zaloguj się, aby zgłosić problem</h2>
+        <p class="opis-logowania">Zgłoszenia i ich status będą widoczne na Twoim koncie.</p>
+        <div class="przelacznik-logowania">
+          <button type="button" class="aktywny" id="przyciskLogowania">Logowanie</button>
+          <button type="button" id="przyciskRejestracji">Utwórz konto</button>
+        </div>
+        <form id="formularzUzytkownika">
+          <label for="nazwaUzytkownika">Nazwa użytkownika</label>
+          <input id="nazwaUzytkownika" maxlength="40" autocomplete="username" required />
+          <label for="hasloUzytkownika">Hasło</label>
+          <input id="hasloUzytkownika" type="password" minlength="6" autocomplete="current-password" required />
+          <p class="komunikat-formularza" id="komunikatUzytkownika" role="status"></p>
+          <button class="przycisk-wysylania" id="przyciskFormularzaKonta" type="submit">Zaloguj się</button>
+        </form>
+      </section>
+
       <section
         class="podsumowanie-statystyk"
+        id="statystykiZgloszen"
+        hidden
         aria-label="Podsumowanie zgłoszeń"
       >
         <div class="statystyka">
@@ -119,7 +140,7 @@
           <span class="ikona-statystyki zielony" aria-hidden="true">✓</span>
           <div class="informacje-statystyki">
             <strong id="licznikRozwiazanych">0</strong>
-            <span>Rozwiązane</span>
+            <span>Zamknięte</span>
           </div>
         </div>
 
@@ -129,7 +150,7 @@
         </p>
       </section>
 
-      <div class="siatka-tresci">
+      <div class="siatka-tresci ukryty" id="obszarZgloszen">
         <section class="karta-formularza" aria-labelledby="naglowekFormularza">
           <header class="naglowek-sekcji">
             <div>
@@ -242,6 +263,7 @@
                 <option value="Wszystkie">Wszystkie statusy</option>
                 <option>Oczekujące</option>
                 <option>W trakcie</option>
+                <option>Zamknięte</option>
                 <option>Rozwiązane</option>
                 <option>Krytyczne</option>
               </select>

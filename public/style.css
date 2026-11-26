@@ -72,6 +72,9 @@ body {
 .ukryty {
     display:none!important
 }
+[hidden] {
+    display:none!important
+}
 main {
     max-width:1110px;
     margin:auto;
@@ -1189,6 +1192,57 @@ select {
     color: #f0a3a0;
 }
 
+.stan-zamkniete {
+    background: #26382e;
+    color: #8bcba3;
+}
+
+.panel-oceny {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+    padding: 12px;
+    border: 1px solid #3a404c;
+    border-radius: 9px;
+    background: #20242d;
+}
+
+.panel-oceny p {
+    width: 100%;
+    margin: 0 0 2px;
+    color: #d7d9e2;
+    font-size: 12px;
+}
+
+.panel-oceny button {
+    padding: 8px 11px;
+    border: 1px solid #414755;
+    border-radius: 7px;
+    background: #292e39;
+    color: #e5e6ed;
+    font: 600 11px 'DM Sans', sans-serif;
+    cursor: pointer;
+}
+
+.panel-oceny button:hover {
+    border-color: #8982e8;
+    background: #343344;
+}
+
+.ocena-zapisana,
+.ocena-admina {
+    margin: 10px 0 0;
+    color: #c4c6d1;
+    font-size: 11px;
+}
+
+.ocena-zapisana strong,
+.ocena-admina strong {
+    color: #e2e1ff;
+}
+
 .zgloszenie-zalegle {
     border-color: #805057;
     background: #2a2027;
@@ -1265,6 +1319,94 @@ dialog {
     border-color: #3a3f4b;
     background: #242832;
     color: #e5e6ed;
+}
+
+.karta-logowania {
+    width: min(520px, 100%);
+    margin: 26px auto;
+    padding: 30px;
+    border: 1px solid #2c303a;
+    border-radius: 14px;
+    background: #1b1e26;
+    box-shadow: 0 8px 28px #08090d2b;
+}
+
+.karta-logowania h2 {
+    margin: 10px 0 6px;
+    color: #f0f1f5;
+    font: 700 21px Manrope, sans-serif;
+}
+
+.opis-logowania {
+    margin: 0 0 18px;
+    color: #a3a7b4;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.przelacznik-logowania {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.przelacznik-logowania button {
+    padding: 8px 12px;
+    border: 1px solid #3a3f4b;
+    border-radius: 7px;
+    background: #242832;
+    color: #c4c6d1;
+    cursor: pointer;
+}
+
+.przelacznik-logowania button.aktywny {
+    border-color: #716bc3;
+    background: #34314f;
+    color: #d8d5ff;
+}
+
+.karta-logowania label {
+    display: block;
+    margin: 12px 0 6px;
+    color: #e1e2e9;
+    font-size: 12px;
+}
+
+.karta-logowania input {
+    width: 100%;
+    height: 42px;
+    padding: 0 11px;
+    border: 1px solid #3a3f4b;
+    border-radius: 7px;
+    outline: 0;
+    background: #242832;
+    color: #e5e6ed;
+}
+
+.karta-logowania input:focus {
+    border-color: #8982e8;
+    box-shadow: 0 0 0 2px #8982e833;
+}
+
+.karta-logowania .przycisk-wysylania {
+    width: 100%;
+    height: 42px;
+    margin-top: 8px;
+}
+
+.status-konta {
+    color: #b9bbca;
+    font-size: 12px;
+}
+
+.autor-zgloszenia {
+    margin: 8px 0 0;
+    color: #a3a7b4;
+    font-size: 11px;
+}
+
+.autor-zgloszenia strong {
+    color: #dedfff;
 }
 
 @media (max-width: 750px) {
